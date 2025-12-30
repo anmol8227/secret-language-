@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secret Language Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .cipher-select {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .shift-control {
+            margin-bottom: 25px;
+            display: none;
+        }
+
+        .shift-control.active {
+            display: block;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            resize: vertical;
+            min-height: 120px;
+            font-family: 'Courier New', monospace;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .encode-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .encode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .decode-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .decode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .copy-btn {
+            background: #48bb78;
+            color: white;
+            padding: 10px 20px;
+            margin-top: 10px;
+            width: auto;
+        }
+
+        .copy-btn:hover {
+            background: #38a169;
+        }
+
+        .output-group {
+            position: relative;
+        }
+
+        .cipher-info {
+            background: #f7fafc;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            color: #4a5568;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Secret Language Converter</h1>
+        <p class="subtitle">Encode and decode your secret messages</p>
+
+        <div class="cipher-select">
+            <label for="cipherType">Choose Cipher:</label>
+            <select id="cipherType">
+                <option value="caesar">Caesar Cipher</option>
+                <option value="reverse">Reverse Text</option>
+                <option value="atbash">Atbash Cipher</option>
+                <option value="morse">Morse Code</option>
+                <option value="leetspeak">Leet Speak</option>
+            </select>
+        </div>
+
+        <div class="shift-control active" id="shiftControl">
+            <label for="shiftAmount">Shift Amount (1-25):</label>
+            <input type="number" id="shiftAmount" min="1" max="25" value="3">
+        </div>
+
+        <div class="input-group">
+            <label for="inputText">Your Message:</label>
+            <textarea id="inputText" placeholder="Enter your message here..."></textarea>
+        </div>
+
+        <div class="button-group">
+            <button class="encode-btn" onclick="encodeText()">🔒 Encode</button>
+            <button class="decode-btn" onclick="decodeText()">🔓 Decode</button>
+        </div>
+
+        <div class="output-group">
+            <label for="outputText">Result:</label>
+            <textarea id="outputText" readonly placeholder="Your encoded/decoded message will appear here..."></textarea>
+            <button class="copy-btn" onclick="copyToClipboard()">📋 Copy Result</button>
+        </div>
+
+        <div class="cipher-info" id="cipherInfo">
+            <strong>Caesar Cipher:</strong> Shifts each letter by a fixed number of positions in the alphabet.
+        </div>
+    </div>
+
+    <script>
+        const cipherInfoTexts = {
+            caesar: '<strong>Caesar Cipher:</strong> Shifts each letter by a fixed number of positions in the alphabet.',
+            reverse: '<strong>Reverse Text:</strong> Simply reverses the order of all characters in your message.',
+            atbash: '<strong>Atbash Cipher:</strong> Replaces each letter with its opposite in the alphabet (A↔Z, B↔Y, etc.).',
+            morse: '<strong>Morse Code:</strong> Converts text to dots and dashes. Use spaces to separate words.',
+            leetspeak: '<strong>Leet Speak:</strong> Replaces letters with numbers and symbols (e.g., E→3, A→4, T→7).'
+        };
+
+        const morseCode = {
+            'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.', 'F': '..-.',
+            'G': '--.', 'H': '....', 'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..',
+            'M': '--', 'N': '-.', 'O': '---', 'P': '.--.', 'Q': '--.-', 'R': '.-.',
+            'S': '...', 'T': '-', 'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-',
+            'Y': '-.--', 'Z': '--..', '0': '-----', '1': '.----', '2': '..---',
+            '3': '...--', '4': '....-', '5': '.....', '6': '-....', '7': '--...',
+            '8': '---..', '9': '----.', ' ': '/'
+        };
+
+        const leetMap = {
+            'A': '4', 'E': '3', 'I': '1', 'O': '0', 'S': '5', 'T': '7', 'L': '1', 'G': '9'
+        };
+
+        document.getElementById('cipherType').addEventListener('change', function() {
+            const shiftControl = document.getElementById('shiftControl');
+            const cipherInfo = document.getElementById('cipherInfo');
+            
+            if (this.value === 'caesar') {
+                shiftControl.classList.add('active');
+            } else {
+                shiftControl.classList.remove('active');
+            }
+            
+            cipherInfo.innerHTML = cipherInfoTexts[this.value];
+        });
+
+        function caesarCipher(text, shift, decode = false) {
+            if (decode) shift = 26 - shift;
+            return text.split('').map(char => {
+                if (char.match(/[a-z]/i)) {
+                    const code = char.charCodeAt(0);
+                    const isUpper = char === char.toUpperCase();
+                    const base = isUpper ? 65 : 97;
+                    return String.fromCharCode(((code - base + shift) % 26) + base);
+                }
+                return char;
+            }).join('');
+        }
+
+        function reverseText(text) {
+            return text.split('').reverse().join('');
+        }
+
+        function atbashCipher(text) {
+            return text.split('').map(char => {
+                if (char.match(/[a-z]/i)) {
+                    const isUpper = char === char.toUpperCase();
+                    const base = isUpper ? 65 : 97;
+                    const code = char.charCodeAt(0);
+                    return String.fromCharCode(base + (25 - (code - base)));
+                }
+                return char;
+            }).join('');
+        }
+
+        function textToMorse(text) {
+            return text.toUpperCase().split('').map(char => 
+                morseCode[char] || char
+            ).join(' ');
+        }
+
+        function morseToText(morse) {
+            const reverseMorse = {};
+            for (let key in morseCode) {
+                reverseMorse[morseCode[key]] = key;
+            }
+            return morse.split(' ').map(code => 
+                reverseMorse[code] || ''
+            ).join('');
+        }
+
+        function toLeetSpeak(text) {
+            return text.toUpperCase().split('').map(char => 
+                leetMap[char] || char
+            ).join('');
+        }
+
+        function fromLeetSpeak(text) {
+            const reverseLeet = {};
+            for (let key in leetMap) {
+                reverseLeet[leetMap[key]] = key;
+            }
+            return text.split('').map(char => 
+                reverseLeet[char] || char
+            ).join('');
+        }
+
+        function encodeText() {
+            const input = document.getElementById('inputText').value;
+            const cipher = document.getElementById('cipherType').value;
+            const shift = parseInt(document.getElementById('shiftAmount').value) || 3;
+            let output = '';
+
+            switch(cipher) {
+                case 'caesar':
+                    output = caesarCipher(input, shift);
+                    break;
+                case 'reverse':
+                    output = reverseText(input);
+                    break;
+                case 'atbash':
+                    output = atbashCipher(input);
+                    break;
+                case 'morse':
+                    output = textToMorse(input);
+                    break;
+                case 'leetspeak':
+                    output = toLeetSpeak(input);
+                    break;
+            }
+
+            document.getElementById('outputText').value = output;
+        }
+
+        function decodeText() {
+            const input = document.getElementById('inputText').value;
+            const cipher = document.getElementById('cipherType').value;
+            const shift = parseInt(document.getElementById('shiftAmount').value) || 3;
+            let output = '';
+
+            switch(cipher) {
+                case 'caesar':
+                    output = caesarCipher(input, shift, true);
+                    break;
+                case 'reverse':
+                    output = reverseText(input);
+                    break;
+                case 'atbash':
+                    output = atbashCipher(input);
+                    break;
+                case 'morse':
+                    output = morseToText(input);
+                    break;
+                case 'leetspeak':
+                    output = fromLeetSpeak(input);
+                    break;
+            }
+
+            document.getElementById('outputText').value = output;
+        }
+
+        function copyToClipboard() {
+            const output = document.getElementById('outputText');
+            output.select();
+            document.execCommand('copy');
+            
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = '✓ Copied!';
+            setTimeout(() => {
+                btn.textContent = originalText;
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
